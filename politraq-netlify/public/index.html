@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#185FA5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>PolitraQ</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --blue-mid: #378ADD;
+  --blue-dark: #0C447C;
+  --green-bg: #EAF3DE; --green-text: #3B6D11;
+  --red-bg: #FCEBEB;   --red-text: #A32D2D;
+  --amber-bg: #FAEEDA; --amber-text: #854F0B;
+  --gray-bg: #F1EFE8;  --gray-text: #5F5E5A;
+  --purple-bg: #EEEDFE;--purple-text: #3C3489;
+  --border: rgba(0,0,0,0.11);
+  --border2: rgba(0,0,0,0.22);
+  --bg:  #ffffff;
+  --bg2: #f7f6f3;
+  --text:  #1a1a1a;
+  --text2: #5f5e5a;
+  --text3: #999;
+  --r: 8px; --rl: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a; --bg2: #252523;
+    --text: #f0ede8; --text2: #a09e99; --text3: #666;
+    --border: rgba(255,255,255,0.09); --border2: rgba(255,255,255,0.18);
+    --blue-light: #0c2d4a;
+    --green-bg: #1a2e10; --green-text: #7dc454;
+    --red-bg: #2e1010;   --red-text: #f07070;
+    --amber-bg: #2e1f08; --amber-text: #e0a040;
+    --gray-bg: #2a2a28;  --gray-text: #aaa;
+    --purple-bg: #1e1b3a;--purple-text: #a89cf0;
+  }
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg2);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 680px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+/* Header */
+.hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--border); }
+.logo { width: 34px; height: 34px; background: var(--blue); border-radius: var(--r); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.logo i { color: #fff; font-size: 19px; }
+.logo-text { font-size: 19px; font-weight: 600; }
+.logo-text em { font-style: normal; color: var(--blue); }
+.api-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); padding: 4px 10px; background: var(--bg); border-radius: 99px; border: 0.5px solid var(--border); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-text); flex-shrink: 0; transition: background 0.3s; }
+.dot.err { background: var(--red-text); }
+
+/* Busca */
+.search { display: flex; gap: 8px; margin-bottom: 1rem; }
+.search input { flex: 1; padding: 11px 14px; border: 0.5px solid var(--border2); border-radius: var(--r); font-size: 15px; background: var(--bg); color: var(--text); outline: none; min-width: 0; }
+.search input:focus { border-color: var(--blue); }
+.search button { padding: 11px 18px; background: var(--blue); color: #fff; border: none; border-radius: var(--r); font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 500; flex-shrink: 0; }
+.search button:hover { background: var(--blue-dark); }
+.search button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Filtros UF */
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.fb { padding: 5px 13px; border: 0.5px solid var(--border2); border-radius: 99px; font-size: 12px; cursor: pointer; background: var(--bg); color: var(--text2); }
+.fb.on { background: var(--blue-light); border-color: var(--blue-mid); color: var(--blue-dark); font-weight: 500; }
+
+/* Loading */
+.prog { height: 2px; background: var(--border); border-radius: 99px; margin-bottom: 0.75rem; overflow: hidden; display: none; }
+.prog.on { display: block; }
+.bar { height: 100%; width: 35%; background: var(--blue); border-radius: 99px; animation: slide 1.4s infinite ease-in-out; }
+@keyframes slide { 0%{margin-left:-35%} 100%{margin-left:100%} }
+.status { font-size: 12px; color: var(--text3); margin-bottom: 0.75rem; min-height: 16px; }
+
+/* Lista */
+.section-lbl { font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
+.list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+
+.card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--rl); padding: 1rem 1.1rem; cursor: pointer; transition: border-color 0.15s; -webkit-tap-highlight-color: transparent; }
+.card:hover, .card:active { border-color: var(--border2); }
+.card.on { border-color: var(--blue-mid); border-width: 1px; }
+.card-top { display: flex; align-items: center; gap: 12px; }
+.foto { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 0.5px solid var(--border); }
+.ini { width: 42px; height: 42px; border-radius: 50%; background: var(--blue-light); color: var(--blue-dark); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.ci { flex: 1; min-width: 0; }
+.cn { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.tag { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+.tp { background: var(--blue-light); color: var(--blue-dark); }
+.tu { background: var(--purple-bg); color: var(--purple-text); }
+
+/* Painel de detalhe */
+.panel { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--rl); padding: 1.25rem; display: none; margin-bottom: 1.5rem; }
+.panel.on { display: block; }
+
+.dep-hdr { display: flex; align-items: center; gap: 14px; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--border); }
+.dep-foto { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 0.5px solid var(--border); }
+.dep-nome { font-size: 17px; font-weight: 600; }
+.dep-meta { font-size: 13px; color: var(--text2); margin-top: 4px; line-height: 1.5; }
+
+/* Tabs */
+.tabs { display: flex; border-bottom: 0.5px solid var(--border); margin-bottom: 1.25rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 9px 16px; font-size: 13px; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -0.5px; white-space: nowrap; flex-shrink: 0; }
+.tab.on { color: var(--blue); border-bottom-color: var(--blue); font-weight: 500; }
+
+.pane { display: none; }
+.pane.on { display: block; }
+
+/* Info grid */
+.igrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+.ic { background: var(--bg2); border-radius: var(--r); padding: 0.75rem 1rem; }
+.ic-l { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.ic-v { font-size: 14px; font-weight: 500; }
+
+/* Linhas de votação e proposição */
+.row { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; border-bottom: 0.5px solid var(--border); }
+.row:last-of-type { border-bottom: none; }
+.vtag { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; flex-shrink: 0; margin-top: 1px; white-space: nowrap; }
+.vs { background: var(--green-bg); color: var(--green-text); }
+.vn { background: var(--red-bg);   color: var(--red-text); }
+.va { background: var(--gray-bg);  color: var(--gray-text); }
+.vo { background: var(--amber-bg); color: var(--amber-text); }
+.ptag { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; background: var(--gray-bg); color: var(--gray-text); flex-shrink: 0; margin-top: 1px; white-space: nowrap; }
+.rmain { font-size: 13px; line-height: 1.55; }
+.rsub  { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* Utilitários */
+.empty { text-align: center; padding: 2rem 1rem; color: var(--text3); font-size: 13px; }
+.empty i { font-size: 28px; display: block; margin-bottom: 0.5rem; }
+.note { font-size: 12px; color: var(--text2); background: var(--bg2); border-radius: var(--r); padding: 10px 14px; margin-top: 0.75rem; line-height: 1.7; border: 0.5px solid var(--border); }
+.ext-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 1rem; padding: 11px; border-radius: var(--r); font-size: 13px; cursor: pointer; background: var(--bg); border: 0.5px solid var(--border2); color: var(--text); text-decoration: none; }
+.ext-btn:hover { background: var(--bg2); }
+
+.footer { font-size: 12px; color: var(--text3); text-align: center; padding: 1rem 0 0.5rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="logo"><i class="ti ti-chart-bar"></i></div>
+    <span class="logo-text">Politra<em>Q</em></span>
+    <span class="api-pill"><span class="dot" id="dot"></span><span id="apiLbl">Câmara API</span></span>
+  </div>
+
+  <div class="search">
+    <input type="text" id="q" placeholder="Nome, partido ou estado…" autocomplete="off" />
+    <button id="btnB" onclick="buscar()"><i class="ti ti-search"></i> Buscar</button>
+  </div>
+
+  <div class="filters">
+    <button class="fb on" onclick="setUF(this,'')">Todos</button>
+    <button class="fb" onclick="setUF(this,'SP')">SP</button>
+    <button class="fb" onclick="setUF(this,'RJ')">RJ</button>
+    <button class="fb" onclick="setUF(this,'MG')">MG</button>
+    <button class="fb" onclick="setUF(this,'BA')">BA</button>
+    <button class="fb" onclick="setUF(this,'RS')">RS</button>
+    <button class="fb" onclick="setUF(this,'PR')">PR</button>
+    <button class="fb" onclick="setUF(this,'PE')">PE</button>
+    <button class="fb" onclick="setUF(this,'CE')">CE</button>
+    <button class="fb" onclick="setUF(this,'GO')">GO</button>
+    <button class="fb" onclick="setUF(this,'DF')">DF</button>
+  </div>
+
+  <div class="prog" id="prog"><div class="bar"></div></div>
+  <div class="status" id="status"></div>
+  <div class="section-lbl" id="lbl" style="display:none"></div>
+  <div class="list" id="list"></div>
+
+  <div class="panel" id="panel">
+    <div id="depHdr"></div>
+    <div class="tabs">
+      <div class="tab on"  onclick="switchTab(this,'info')">Perfil</div>
+      <div class="tab"     onclick="switchTab(this,'vot')">Votações</div>
+      <div class="tab"     onclick="switchTab(this,'prop')">Proposições</div>
+      <div class="tab"     onclick="switchTab(this,'promises')">Promessas ✦</div>
+    </div>
+    <div class="pane on" id="p-info"></div>
+    <div class="pane"    id="p-vot"></div>
+    <div class="pane"    id="p-prop"></div>
+    <div class="pane"    id="p-promises"></div>
+  </div>
+
+  <div class="footer">Dados ao vivo · <strong>dadosabertos.camara.leg.br</strong> · Legislatura 57</div>
+</div>
+
+<script>
+// ─── Config ────────────────────────────────────────────────────────────────
+// Em dev local usa a API direto. Em produção (Netlify), usa o proxy /.netlify/functions/camara
+const IS_PROD = location.hostname !== 'localhost' && location.hostname !== '127.0.0.1' && !location.protocol.startsWith('file');
+const API_BASE = IS_PROD ? '/.netlify/functions/camara' : 'https://dadosabertos.camara.leg.br/api/v2';
+
+async function apiGet(path, params = {}) {
+  let url;
+  if (IS_PROD) {
+    const p = new URLSearchParams({ path, ...params });
+    url = `${API_BASE}?${p}`;
+  } else {
+    const p = new URLSearchParams(params);
+    url = `${API_BASE}/${path}${p.toString() ? '?' + p : ''}`;
+  }
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// ─── Estado ────────────────────────────────────────────────────────────────
+let uf = '', depId = null;
+
+// ─── UI helpers ────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+function setLoad(on, msg) {
+  $('prog').classList.toggle('on', on);
+  $('status').textContent = msg || '';
+  $('btnB').disabled = on;
+}
+function setApiStatus(ok) {
+  $('dot').className = 'dot' + (ok ? '' : ' err');
+  $('apiLbl').textContent = ok ? 'Câmara API · ao vivo' : 'Câmara API · erro';
+}
+function ini(nome) {
+  return nome.split(' ').slice(0,2).map(p => p[0]).join('').toUpperCase();
+}
+
+// ─── Filtro UF ─────────────────────────────────────────────────────────────
+function setUF(btn, v) {
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  uf = v;
+}
+
+// ─── Busca ─────────────────────────────────────────────────────────────────
+async function buscar() {
+  const q = $('q').value.trim();
+  setLoad(true, 'Consultando API da Câmara dos Deputados…');
+  $('list').innerHTML = '';
+  $('lbl').style.display = 'none';
+  $('panel').classList.remove('on');
+  depId = null;
+
+  try {
+    const params = { itens: 20, ordem: 'ASC', ordenarPor: 'nome', idLegislatura: 57 };
+    if (q)  params.nome    = q;
+    if (uf) params.siglaUf = uf;
+
+    const { dados } = await apiGet('deputados', params);
+    setApiStatus(true);
+    renderList(dados || []);
+  } catch (e) {
+    setApiStatus(false);
+    setLoad(false, 'Erro ao conectar. Verifique sua conexão e tente novamente.');
+  }
+}
+
+// ─── Lista de resultados ────────────────────────────────────────────────────
+function renderList(list) {
+  setLoad(false, '');
+  const lbl = $('lbl');
+  lbl.style.display = 'block';
+
+  if (!list.length) {
+    lbl.textContent = 'Nenhum resultado';
+    $('list').innerHTML = '<div class="empty"><i class="ti ti-user-search"></i>Tente outro nome, partido ou estado.</div>';
+    return;
+  }
+
+  lbl.textContent = `${list.length} deputado${list.length > 1 ? 's' : ''} encontrado${list.length > 1 ? 's' : ''}`;
+
+  $('list').innerHTML = list.map(d => `
+    <div class="card" onclick="openDep(${d.id}, this)"
+         data-raw='${JSON.stringify({ nome: d.nome, partido: d.siglaPartido, uf: d.siglaUf, foto: d.urlFoto })}'>
+      <div class="card-top">
+        <img src="${d.urlFoto}" alt="" class="foto"
+             onerror="this.outerHTML='<div class=\\'ini\\'>${ini(d.nome)}</div>'">
+        <div class="ci">
+          <div class="cn">${d.nome}</div>
+          <div class="cs">${d.siglaPartido || '—'} · ${d.siglaUf || '—'} · Deputado(a) Federal</div>
+        </div>
+        <i class="ti ti-chevron-right" style="color:var(--text3);font-size:16px;flex-shrink:0;"></i>
+      </div>
+      <div class="tags">
+        <span class="tag tp">${d.siglaPartido || 'sem partido'}</span>
+        <span class="tag tu">${d.siglaUf || '?'}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ─── Abrir perfil ──────────────────────────────────────────────────────────
+async function openDep(id, cardEl) {
+  depId = id;
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('on'));
+  cardEl.classList.add('on');
+
+  const raw = JSON.parse(cardEl.dataset.raw);
+  const panel = $('panel');
+  panel.classList.add('on');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  $('depHdr').innerHTML = `
+    <div class="dep-hdr">
+      <img src="${raw.foto}" alt="" class="dep-foto" onerror="this.style.display='none'">
+      <div>
+        <div class="dep-nome">${raw.nome}</div>
+        <div class="dep-meta">${raw.partido} · ${raw.uf} · Deputado(a) Federal · Leg. 57</div>
+      </div>
+    </div>`;
+
+  $('p-info').innerHTML     = '<div class="empty"><i class="ti ti-loader-2"></i>Carregando…</div>';
+  $('p-vot').innerHTML      = '';
+  $('p-prop').innerHTML     = '';
+  $('p-promises').innerHTML = promessasPlaceholder(raw.nome);
+
+  switchTab(document.querySelector('.tab'), 'info');
+
+  loadInfo(id);
+  loadVotacoes(id);
+  loadProposicoes(id);
+}
+
+// ─── Perfil detalhado ──────────────────────────────────────────────────────
+async function loadInfo(id) {
+  try {
+    const { dados: d } = await apiGet(`deputados/${id}`);
+    const u = d.ultimoStatus || {};
+    const g = u.gabinete || {};
+    $('p-info').innerHTML = `
+      <div class="igrid">
+        <div class="ic"><div class="ic-l">Partido</div><div class="ic-v">${u.siglaPartido || '—'}</div></div>
+        <div class="ic"><div class="ic-l">Estado</div><div class="ic-v">${u.siglaUf || '—'}</div></div>
+        <div class="ic"><div class="ic-l">Situação</div><div class="ic-v">${u.situacao || '—'}</div></div>
+        <div class="ic"><div class="ic-l">Condição eleitoral</div><div class="ic-v">${u.condicaoEleitoral || '—'}</div></div>
+        ${d.dataNascimento ? `<div class="ic"><div class="ic-l">Nascimento</div><div class="ic-v">${d.dataNascimento}</div></div>` : ''}
+        ${d.escolaridade ? `<div class="ic"><div class="ic-l">Escolaridade</div><div class="ic-v">${d.escolaridade}</div></div>` : ''}
+      </div>
+      ${d.municipioNascimento ? `<div class="note">Natural de <strong>${d.municipioNascimento}/${d.ufNascimento}</strong>${g.andar ? ` · Gabinete ${g.nome}, andar ${g.andar}` : ''}</div>` : ''}
+      <a class="ext-btn" href="https://www.camara.leg.br/deputados/${id}" target="_blank" rel="noopener">
+        <i class="ti ti-external-link"></i> Ver perfil completo na Câmara
+      </a>`;
+  } catch {
+    $('p-info').innerHTML = '<div class="empty"><i class="ti ti-alert-circle"></i>Erro ao carregar perfil.</div>';
+  }
+}
+
+// ─── Votações ──────────────────────────────────────────────────────────────
+async function loadVotacoes(id) {
+  try {
+    const { dados } = await apiGet(`deputados/${id}/votacoes`, { itens: 12, ordem: 'DESC', ordenarPor: 'dataHoraVoto' });
+    const map = {
+      'Sim': ['vs','SIM'], 'Não': ['vn','NÃO'],
+      'Abstenção': ['va','ABS'], 'Obstrução': ['vo','OBS'], 'Artigo 17': ['vo','ART17']
+    };
+
+    $('p-vot').innerHTML = dados && dados.length
+      ? dados.map(v => {
+          const [cls, lbl] = map[v.tipoVoto] || ['va', v.tipoVoto || '?'];
+          const dt = v.dataHoraVoto ? v.dataHoraVoto.substring(0,10) : '';
+          return `<div class="row">
+            <span class="vtag ${cls}">${lbl}</span>
+            <div>
+              <div class="rmain">${v.descricao || 'Votação sem descrição'}</div>
+              <div class="rsub">${dt}</div>
+            </div>
+          </div>`;
+        }).join('')
+      : '<div class="empty"><i class="ti ti-file-x"></i>Sem votações registradas.</div>';
+  } catch {
+    $('p-vot').innerHTML = '<div class="empty"><i class="ti ti-alert-circle"></i>Erro ao carregar votações.</div>';
+  }
+}
+
+// ─── Proposições ───────────────────────────────────────────────────────────
+async function loadProposicoes(id) {
+  try {
+    const { dados } = await apiGet(`deputados/${id}/proposicoes`, { itens: 12, ordem: 'DESC', ordenarPor: 'dataApresentacao' });
+    $('p-prop').innerHTML = dados && dados.length
+      ? dados.map(p => {
+          const ano = p.dataApresentacao ? p.dataApresentacao.substring(0,4) : '';
+          const dt  = p.dataApresentacao ? p.dataApresentacao.substring(0,10) : '';
+          return `<div class="row">
+            <span class="ptag">${p.siglaTipo || 'PL'} ${p.numero || '?'}/${ano}</span>
+            <div>
+              <div class="rmain">${p.ementa || 'Sem descrição disponível'}</div>
+              <div class="rsub">${dt}</div>
+            </div>
+          </div>`;
+        }).join('')
+      : '<div class="empty"><i class="ti ti-file-x"></i>Sem proposições registradas.</div>';
+  } catch {
+    $('p-prop').innerHTML = '<div class="empty"><i class="ti ti-alert-circle"></i>Erro ao carregar proposições.</div>';
+  }
+}
+
+// ─── Promessas (curadoria — nosso diferencial) ─────────────────────────────
+function promessasPlaceholder(nome) {
+  return `
+    <div class="note" style="margin-bottom:1rem;">
+      <strong>✦ Diferencial PolitraQ</strong><br>
+      A aba de promessas é alimentada por curadoria própria — cruzamento de programas de governo,
+      entrevistas e declarações públicas com os votos reais do parlamentar.
+      Em breve para <strong>${nome}</strong>.
+    </div>
+    <div class="row">
+      <span class="vtag vs">✓</span>
+      <div>
+        <div class="rmain">Exemplo: prometeu criar frente parlamentar pela educação pública</div>
+        <div class="rsub">Status: cumprido · Fonte: programa de governo 2022</div>
+      </div>
+    </div>
+    <div class="row">
+      <span class="vtag vn">✗</span>
+      <div>
+        <div class="rmain">Exemplo: prometeu reduzir cargos comissionados no executivo</div>
+        <div class="rsub">Status: não cumprido · Fonte: debate eleitoral, out/2022</div>
+      </div>
+    </div>
+    <div class="row">
+      <span class="vtag vo">…</span>
+      <div>
+        <div class="rmain">Exemplo: aprovação de lei de educação financeira nas escolas</div>
+        <div class="rsub">Status: em andamento · Fonte: entrevista Folha, set/2022</div>
+      </div>
+    </div>`;
+}
+
+// ─── Tabs ──────────────────────────────────────────────────────────────────
+function switchTab(btn, id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(t => t.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  const el = $('p-' + id);
+  if (el) el.classList.add('on');
+}
+
+// ─── Busca inicial ─────────────────────────────────────────────────────────
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
+buscar();
+</script>
+</body>
+</html>
